@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sync Cast + Overlay</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: whitesmoke;
+}
+
+
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+
+  display: none;
+  background: black;
+  z-index: 9999;
+}
+
+
+#overlay img {
+  width: 100vw;
+  height: 100vh;
+
+  object-fit: cover;   
+  object-position: center;
+
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<div id="log">READY</div>
+
+<h1 style="padding-left: 40px;">Press the spacebar Two times</h1>
+
+<div id="overlay">
+  <img src="image.png">
+</div>
+
+<script>
+const logEl = document.getElementById("log");
+const overlay = document.getElementById("overlay");
+
+function log(msg) {
+  console.log(msg);
+  logEl.textContent = msg;
+}
+
+let step = 0;
+
+
+async function fullscreen() {
+  try {
+    await document.documentElement.requestFullscreen();
+    log("Fullscreen OK");
+  } catch (e) {
+    log("Fullscreen FAIL: " + e);
+  }
+}
+
+
+async function cast() {
+  try {
+    const request = new PresentationRequest([location.href]);
+    const conn = await request.start();
+    log("Cast SUCCESS: " + conn.id);
+  } catch (e) {
+    log("Cast FAIL: " + e);
+  }
+}
+
+
+function showOverlay() {
+  overlay.style.display = "block";
+  log("Overlay ON");
+}
+
+
+document.addEventListener("keydown", async (e) => {
+
+  if (e.code !== "Space") return;
+
+  e.preventDefault();
+
+  log("SPACE step=" + step);
+
+  if (step === 0) {
+    await fullscreen();
+    step = 1;
+    return;
+  }
+
+  if (step === 1) {
+
+    cast();         
+    showOverlay();  
+
+    step = 0;
+  }
+
+});
+</script>
+
+</body>
+</html>
